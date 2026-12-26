@@ -265,3 +265,51 @@ html[data-standalone-edge=true] #nav{position:absolute;top:auto;bottom:0}
 .media-loading{width:24px;height:24px;border:2px solid #ffffff30;border-top-color:#ffffffa0;border-radius:50%;animation:media-spin .8s linear infinite}
 @keyframes media-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.media-loading{animation:none}}
+
+/* Stable in-flow shell layout: tabbar is never reparented or switched fixed/absolute. */
+#shell:has(> #nav:not([hidden])){padding-bottom:0}
+#nav,html[data-standalone-edge=true] #nav{position:relative;inset:auto;flex:0 0 var(--ui-nav-height);margin:0 auto}
+#shell:not(.viewer-mode)>header:not(:empty){padding-bottom:12px;padding-top:calc(16px + env(safe-area-inset-top,0px))}
+html[data-installed-ios=true] #shell:not(.viewer-mode)>header:not(:empty){padding-top:calc(16px + env(safe-area-inset-top,0px))}
+html[data-show-gallery-tools=false] .gallery-toolbar :is([data-action=gallery-density-in],[data-action=gallery-density-out],[data-action=toggle-grid]){display:none}
+html[data-show-count=false] .gallery-toolbar #count{visibility:hidden}
+html[data-show-filmstrip=false] .viewer-rail{display:none}
+html[data-show-viewer-actions=false] .viewer-actions{display:none}
+html[data-show-home-summary=false] .vault-summary{display:none}
+html[data-show-recent=false] .home-main :is(.recent-heading,#results){display:none}
+html[data-show-favorite-buttons=false] .list-card .heart:not(.on){display:none}
+html[data-show-tab-labels=false] #nav button span{display:none}
+.viewer-peek{display:flex;visibility:hidden}
+.viewer-stage.drag-horizontal .viewer-peek{visibility:visible}
+.viewer-stage .details-media img{will-change:auto}
+.settings-main .setting-row small{display:none}
+.settings-main .setting-row{min-height:48px}
+#head .row{gap:4px}
+#head .iconbutton.ghost{background:transparent}
+
+.note-main{padding:10px 16px 18px;overflow:auto}
+.note-document{max-width:680px;margin:auto}
+.note-title{font-size:27px;font-weight:720;border:0;background:transparent;padding:4px 0;outline:none}
+.note-date{font-size:12px;margin:2px 0 12px}
+.note-body{min-height:180px;padding:4px 0 16px;outline:none;overflow-wrap:anywhere;white-space:pre-wrap;font-size:17px;line-height:1.55;-webkit-user-select:text;user-select:text}
+.note-body:empty:before{content:attr(data-placeholder);color:var(--log-text-secondary);pointer-events:none}
+.note-body h2{font-size:23px;margin:8px 0}.note-body h3{font-size:19px;margin:6px 0}
+.note-body ul,.note-body ol{padding-left:25px}.note-check{display:flex;align-items:flex-start;gap:8px}
+.note-check[data-note-check=true] span{text-decoration:line-through;color:var(--log-text-secondary)}
+.check-dot{padding:0!important;min-height:32px!important;min-width:32px;background:transparent;color:var(--accent);border:0;font-size:22px}
+.note-tools{display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--log-input-border);padding:7px 0}
+.note-tools button{min-height:40px;padding:5px 8px}
+.note-links{margin-top:16px}.note-link{border-bottom:1px solid var(--log-input-border)}
+.note-link .grow{display:flex;align-items:center;text-align:left;gap:8px;min-width:0;background:transparent;overflow:hidden;border:0}
+.note-link .grow span{min-width:0;overflow:hidden;text-overflow:ellipsis}.note-link small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note-folder{margin-top:16px;color:var(--log-text-secondary)}
+.note-folder select{margin-top:8px}
+
+.settings-main .setting-row #update-status,.settings-main .settings-group:has(#storage-info) small,.settings-main .settings-group:has([data-action=enroll]) small,.settings-main .settings-group:has([data-action=backup]) small{display:block}
+
+#dialog button.setting-row{justify-content:flex-start;gap:12px;text-align:left}
+#dialog button.setting-row svg{flex:0 0 22px}
+#dialog button[data-action=context-trash]{color:var(--danger,#d97573)}
+.settings-main .settings-group .setting-row{min-height:48px;padding-block:8px}
+.settings-main .settings-group .settings-symbol{width:32px;height:32px}
+html[data-show-note-tools=false] .note-tools,html[data-show-note-links=false] .note-links{display:none}

@@ -1,13 +1,13 @@
 {
-  "version": "0.1.0-alpha.6",
+  "version": "0.1.0-alpha.7",
   "files": {
-    "index.html": "cd1e514e3651e530cec14cef3af6902da71b37935287db859e01fce64637701d",
-    "app.js": "8e44af57a06a570557fabd85bcb92f29819dded1cb79dfb16b67fde98dfb2544",
-    "vault.js": "1f8c6955a0dc919d31cfdd29540e3c72acbeeb46072836fabe20008c5842af75",
+    "index.html": "183e83ea10652aa973e3e47528b1c709201ed34cbb3b93067dea2bb6bffbb58f",
+    "app.js": "90260daa6f0c0f675f803559f2e8c6280d68c2567d1e3a91c290624235e0986f",
+    "vault.js": "26fede985166895136b9481bbb4713da95b4a2e2813413dc44a28a433c95e43d",
     "update.js": "cf0950f93a9e4e74f8fa6275dac9084dc0b704ca1e73658bedc540ab8f6e063b",
-    "style.css": "9c125ce78929a802bbd471bc45c9dad86f306bdb3301a441b1892bb8a2f74dd9",
+    "style.css": "0935842b388bdf696a2049b7a61d17c4b8712c714c75d3d3f91bf11f9b17e858",
     "colors.css": "2904297f775b1ab532c184db60a1ccbab0483ea2d3d64f837afe8488b4af3832",
-    "sw.js": "0b5e09db378ecbb7ced13327b25ebfc3f9b6c0e6c673954dbcb74f37aff5eb34",
+    "sw.js": "fbbff7a66262fc49804e39c29d1a23113cf4bcd27c7184e394d978ff3e355905",
     "manifest.webmanifest": "c38ba9395a1792b0a3844f60b143234c9efa9ea8ef641ad1b3d7e7c78d877d3c",
     "icon-192.png": "adfd0aabe58a736f851b9be1d56ce30cf2cfb5c641fed5838fbab40b298911e6",
     "icon-512.png": "22b22c62f37f2fd612eced5920876854c277894a0c070d2129a523b49025dd81"

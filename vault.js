@@ -1,5 +1,5 @@
 /* Vault – all item payloads and metadata are authenticated ciphertext. */
-export const VERSION='0.1.0-alpha.6';
+export const VERSION='0.1.0-alpha.7';
 export const CHUNK=1024*1024*2;
 export const MAX_FILE=300*1024*1024;
 const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
@@ -46,7 +46,14 @@ export async function rowKeys(){const d=await dbOpen();return req(d.transaction(
 export async function deleteRows(keys){if(!keys.length)return;const d=await dbOpen();const t=d.transaction('rows','readwrite'),f=done(t);for(const k of keys)t.objectStore('rows').delete(k);await f}
 export async function clearAll(){const d=await dbOpen(),t=d.transaction(['rows','config'],'readwrite'),f=done(t);t.objectStore('rows').clear();t.objectStore('config').clear();await f}
 export const isId=s=>typeof s==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s);
-export function validateMeta(m,id){if(!m||m.id!==id||!isId(id)||!['photo','video','note','folder'].includes(m.type)||typeof m.title!=='string'||m.title.length>500||!Number.isSafeInteger(m.chunks)||m.chunks<0||m.chunks>Math.ceil(MAX_FILE/CHUNK)||!Number.isSafeInteger(m.size)||m.size<0||m.size>MAX_FILE||m.chunks!==Math.ceil(m.size/CHUNK)||typeof m.thumb!=='boolean'||(m.parent!==null&&!isId(m.parent))||typeof m.created!=='number'||typeof m.updated!=='number'||typeof m.favorite!=='boolean'||typeof m.trash!=='boolean'||typeof m.mime!=='string'||(m.duration!==undefined&&(m.type!=='video'||!Number.isFinite(m.duration)||m.duration<0))||(m.type==='note'&&(typeof m.body!=='string'||m.body.length>200000))||(['note','folder'].includes(m.type)&&(m.size!==0||m.thumb)))throw Error('Ungültige Tresor-Metadaten.');return m}
+const NOTE_TAGS=new Set(['p','div','h2','h3','b','strong','i','em','u','s','strike','ul','ol','li','br','hr','check']);
+export function validNoteDoc(doc){
+  if(!Array.isArray(doc))return false;let count=0,chars=0;
+  const walk=(n,d)=>{if(++count>5000||d>12)return false;if(typeof n==='string'){chars+=n.length;return chars<=200000}if(!n||!NOTE_TAGS.has(n.tag))return false;if(n.tag==='br'||n.tag==='hr')return Object.keys(n).length===1;if(n.tag==='check'&&typeof n.checked!=='boolean')return false;if(Object.keys(n).some(k=>!['tag','children',...(n.tag==='check'?['checked']:[])].includes(k)))return false;return Array.isArray(n.children)&&n.children.every(x=>walk(x,d+1))};return doc.every(x=>walk(x,0));
+}
+export function validNoteURL(value){try{const u=new URL(value);return typeof value==='string'&&value.length<=4000&&['http:','https:'].includes(u.protocol)&&!u.username&&!u.password}catch{return false}}
+export function validNoteLinks(links){return Array.isArray(links)&&links.length<=100&&links.every(x=>x&&Object.keys(x).length===2&&typeof x.title==='string'&&x.title.length<=500&&validNoteURL(x.url))}
+export function validateMeta(m,id){if(m?.type==='note'&&((m.doc!==undefined&&!validNoteDoc(m.doc))||(m.links!==undefined&&!validNoteLinks(m.links))))throw Error('Ungültige Notizformatierung.');if(!m||m.id!==id||!isId(id)||!['photo','video','note','folder'].includes(m.type)||typeof m.title!=='string'||m.title.length>500||!Number.isSafeInteger(m.chunks)||m.chunks<0||m.chunks>Math.ceil(MAX_FILE/CHUNK)||!Number.isSafeInteger(m.size)||m.size<0||m.size>MAX_FILE||m.chunks!==Math.ceil(m.size/CHUNK)||typeof m.thumb!=='boolean'||(m.parent!==null&&!isId(m.parent))||typeof m.created!=='number'||typeof m.updated!=='number'||typeof m.favorite!=='boolean'||typeof m.trash!=='boolean'||typeof m.mime!=='string'||(m.duration!==undefined&&(m.type!=='video'||!Number.isFinite(m.duration)||m.duration<0))||(m.type==='note'&&(typeof m.body!=='string'||m.body.length>200000))||(['note','folder'].includes(m.type)&&(m.size!==0||m.thumb)))throw Error('Ungültige Tresor-Metadaten.');return m}
 export async function metaPut(key,m){validateMeta(m,m.id);await cipherPut('m:'+m.id,await sealJson(key,m,'m:'+m.id))}
 export async function allMeta(key){const keys=(await rowKeys()).filter(k=>k.startsWith('m:'));return Promise.all(keys.map(async k=>validateMeta(await openJson(key,await cipherGet(k),k),k.slice(2))))}
 export function itemKeys(m){return ['m:'+m.id,...(m.thumb?['t:'+m.id]:[]),...Array.from({length:m.chunks},(_,i)=>'d:'+m.id+':'+i)]}
