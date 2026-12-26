@@ -1,5 +1,5 @@
 /* Vault – all item payloads and metadata are authenticated ciphertext. */
-export const VERSION='0.1.0-alpha.3';
+export const VERSION='0.1.0-alpha.4';
 export const CHUNK=1024*1024*2;
 export const MAX_FILE=300*1024*1024;
 const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
@@ -17,6 +17,16 @@ export const sealJson=(key,obj,label)=>seal(key,bytes(JSON.stringify(obj)),label
 export async function openJson(key,data,label){return JSON.parse(td.decode(await open(key,data,label)))}
 export async function wrapRecovery(raw,code){const secret=unb64(code.trim());if(secret.length!==32)throw Error('Der Wiederherstellungsschlüssel ist ungültig.');const salt=random(32);const kek=await derive(secret,salt,'vault-recovery-v1');return {salt:b64(salt),wrapped:b64(await seal(kek,raw,'recovery-wrap'))}}
 export async function recoveryRaw(config,code){try{const secret=unb64(code.trim());if(secret.length!==32)throw 0;const salt=unb64(config.recovery.salt);const kek=await derive(secret,salt,'vault-recovery-v1');const raw=await open(kek,unb64(config.recovery.wrapped),'recovery-wrap');if(raw.length!==32)throw 0;return raw}catch{throw Error('Wiederherstellungsschlüssel falsch oder Tresor beschädigt.')}}
+// A short PIN is a deliberately weaker, optional offline key wrapper. No plaintext PIN/verifier.
+const PIN_ROUNDS=600000;
+export const validPin=pin=>typeof pin==='string'&&/^\d{6,12}$/.test(pin);
+async function pinKey(pin,salt){
+  if(!validPin(pin))throw Error('PIN muss aus 6 bis 12 Ziffern bestehen.');
+  const input=await crypto.subtle.importKey('raw',bytes(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt,iterations:PIN_ROUNDS},input,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+export async function wrapPin(raw,pin){const salt=random(32);const kek=await pinKey(pin,salt);return {version:1,salt:b64(salt),wrapped:b64(await seal(kek,raw,'pin-wrap-v1'))}}
+export async function pinRaw(config,pin){try{if(config.pin?.version!==1||!validPin(pin))throw Error();const k=await pinKey(pin,unb64(config.pin.salt)),raw=await open(k,unb64(config.pin.wrapped),'pin-wrap-v1');if(raw.length!==32)throw Error();return raw}catch{throw Error('PIN falsch oder Tresor beschädigt.')}}
 export function webauthnAvailable(){return !!(globalThis.PublicKeyCredential&&navigator.credentials&&globalThis.isSecureContext)}
 function requirePRF(c){const out=c?.getClientExtensionResults()?.prf?.results?.first;if(!out||out.byteLength!==32)throw Error('Dieser Passkey stellt keinen PRF-Schlüssel bereit. Verwende den Wiederherstellungsschlüssel oder einen kompatiblen Passkey.');return new Uint8Array(out)}
 export async function passkeyRegister(raw){if(!webauthnAvailable())throw Error('WebAuthn benötigt HTTPS und einen kompatiblen Browser.');const salt=random(32),user=random(32);const credential=await navigator.credentials.create({publicKey:{rp:{name:'Vault'},user:{id:user,name:'vault-'+b64(user).slice(0,10),displayName:'Lokaler Vault'},challenge:random(32),pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',userVerification:'required'},timeout:60000,attestation:'none',extensions:{prf:{eval:{first:salt}}}}});if(!credential)throw Error('Kein Passkey erstellt.');const id=b64(credential.rawId);let prf;try{prf=requirePRF(credential)}catch{if(credential.getClientExtensionResults()?.prf?.enabled===false)throw Error('Der gewählte Passkey unterstützt PRF nicht.');prf=await passkeyResult(id,b64(salt))}try{const wrapSalt=random(32);const kek=await derive(prf,wrapSalt,'vault-passkey-v1');return {id,salt:b64(salt),wrapSalt:b64(wrapSalt),wrapped:b64(await seal(kek,raw,'passkey-wrap'))}}finally{prf.fill(0)}}
