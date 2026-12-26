@@ -1,5 +1,5 @@
 /* Vault – all item payloads and metadata are authenticated ciphertext. */
-export const VERSION='0.1.0-alpha.4';
+export const VERSION='0.1.0-alpha.5';
 export const CHUNK=1024*1024*2;
 export const MAX_FILE=300*1024*1024;
 const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});

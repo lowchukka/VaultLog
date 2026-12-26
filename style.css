@@ -190,3 +190,71 @@ html[data-palette=B][data-color-style=pastel]{--accent:#E0A087;--accent-text:#20
 .palette-preview i{height:26px;border-radius:6px;border:1px solid #0002}
 #shell>header.settings-subheader{gap:7px}
 #shell>header.settings-subheader h1{flex:1;white-space:normal;overflow:visible;font-size:clamp(20px,5.6vw,27px);line-height:1.15;letter-spacing:-.7px}
+
+/* LogApp viewport geometry. The tab bar is anchored to the measured visible edge,
+   with the safe-area inset counted once. The scrollport ends above the fixed bar. */
+#shell{position:relative;height:var(--vault-visible-height,100dvh);margin:var(--vault-visible-top,0px) auto 0}
+#shell:has(> #nav:not([hidden])){padding-bottom:var(--vault-nav-reserve,var(--ui-nav-height))}
+#nav{position:fixed;top:var(--vault-nav-top,auto);bottom:0;left:0;right:0;margin:0 auto;z-index:5;flex:none}
+#nav:where(:not([hidden])){bottom:auto}
+html:not([style*="--vault-nav-top"]) #nav{bottom:0}
+html[data-keyboard-open=true] #nav{display:none!important}
+html[data-keyboard-open=true] #shell{padding-bottom:0!important}
+#shell:not(.viewer-mode)>header:not(:empty){align-items:flex-start;padding-bottom:29.8px}
+html[data-installed-ios=true] #shell:not(.viewer-mode)>header:not(:empty){padding-top:calc(30px + env(safe-area-inset-top))}
+#shell:has(.gallery-main):not(.viewer-mode)>header{padding-bottom:12px}
+#shell>header h1{min-width:0}
+#shell>header .row{gap:6px}
+.module-grid:not(.compact) .tile{min-height:74px;padding:10px 24px 10px 10px;display:grid;grid-template-columns:34px minmax(0,1fr);align-content:center;align-items:center;gap:8px}
+.module-grid:not(.compact) .tile h3,.module-grid:not(.compact) .tile small{overflow-wrap:anywhere}
+.module-grid .tile{background:var(--log-card);border-radius:15px}
+.module-grid .tile .module-icon{background:transparent;color:var(--log-info)}
+.module-grid .tile .mod-photo{color:var(--m0)}
+.module-grid .tile .mod-video{color:var(--m1)}
+.module-grid .tile .mod-note{color:var(--m2)}
+.module-grid .tile .mod-folder{color:var(--m3)}
+.module-grid .tile .mod-favorites{color:var(--m4)}
+.module-grid .tile .mod-trash{color:var(--m5)}
+@media(max-width:350px){.module-grid:not(.compact) .tile{grid-template-columns:28px minmax(0,1fr);gap:5px;padding-inline:7px 19px}.module-grid:not(.compact) .module-icon{width:28px;height:28px}.module-grid:not(.compact) .tile h3{font-size:14px}.module-grid:not(.compact) .tile small{font-size:11px}}
+/* Gallery 1–10 columns, keeping native vertical momentum scrolling. */
+.gallery-main .media-grid.cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}
+.gallery-main .media-grid.cols-8{grid-template-columns:repeat(8,minmax(0,1fr))}
+.gallery-main .media-grid.cols-9{grid-template-columns:repeat(9,minmax(0,1fr))}
+.gallery-main .media-grid.cols-10{grid-template-columns:repeat(10,minmax(0,1fr))}
+.gallery-main .media-cell,.gallery-main .media-cell .open,.gallery-main .media-cell img{touch-action:pan-y;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.gallery-main .media-cell .open:active{transform:none}
+.gallery-main :is(.cols-6,.cols-7,.cols-8,.cols-9,.cols-10) .video-mark span{display:none}
+.gallery-main :is(.cols-6,.cols-7,.cols-8,.cols-9,.cols-10) :is(.video-mark,.favorite-mark){padding:2px;bottom:2px}
+.gallery-main :is(.cols-6,.cols-7,.cols-8,.cols-9,.cols-10) .video-mark{right:2px}
+.gallery-main :is(.cols-6,.cols-7,.cols-8,.cols-9,.cols-10) .favorite-mark{left:2px}
+.gallery-main :is(.cols-6,.cols-7,.cols-8,.cols-9,.cols-10) :is(.video-mark,.favorite-mark) svg{width:10px;height:10px}
+.gallery-main :is(.cols-8,.cols-9,.cols-10) .media-cell .thumb>svg{width:18px;height:18px}
+/* Interactive, clipped media page track. Adjacent previews stay offstage until drag. */
+.viewer-stage{position:relative;touch-action:pan-y;isolation:isolate}
+.viewer-stage #media-view{position:absolute;inset:0;z-index:1;transform-origin:center}
+.viewer-peek{display:none;position:absolute;inset:0;align-items:center;justify-content:center;pointer-events:none;background:#000;overflow:hidden}
+.viewer-stage.drag-horizontal .viewer-peek{display:flex}
+.viewer-peek.previous{transform:translateX(calc(-100% - 12px))}
+.viewer-peek.next{transform:translateX(calc(100% + 12px))}
+.viewer-peek .thumb{width:100%;height:100%;background:#000;border-radius:0}
+.viewer-peek .thumb img{object-fit:contain}
+.viewer-stage:has(.photo-zoom-stage){touch-action:none}
+.viewer-mode.viewer-chrome-hidden>header,.viewer-mode.viewer-chrome-hidden .viewer-bottom{display:none}
+.viewer-mode.viewer-chrome-hidden{background:#000}
+
+/* Keep the gallery scroll anchor under explicit pinch control; no outer focus scrolling. */
+#shell{overflow:clip}
+.gallery-main{overflow-anchor:none}
+/* Semantic icon colours follow the same contrast lift as the LogApp references. */
+.module-grid .tile .module-icon{color:var(--module-ink,var(--log-info))}
+.module-grid .tile .mod-photo{--module-ink:var(--m0)}
+.module-grid .tile .mod-video{--module-ink:var(--m1)}
+.module-grid .tile .mod-note{--module-ink:var(--m2)}
+.module-grid .tile .mod-folder{--module-ink:var(--m3)}
+.module-grid .tile .mod-favorites{--module-ink:var(--m4)}
+.module-grid .tile .mod-trash{--module-ink:var(--m5)}
+html[data-theme=dark] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#fff 23%)}
+html[data-theme=gray] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#fff 25%)}
+html[data-theme=light] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#000 24%)}
+@media(prefers-color-scheme:dark){html[data-theme=system] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#fff 23%)}}
+@media(prefers-color-scheme:light){html[data-theme=system] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#000 24%)}}

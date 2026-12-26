@@ -1,6 +1,6 @@
 /* Vault: only complete, checksum-verified static program releases are cached.
  * User data never leaves IndexedDB and is never accessed by this worker. */
-const VERSION='0.1.0-alpha.4';
+const VERSION='0.1.0-alpha.5';
 const PREFIX='vault-release:'+self.registration.scope+':';
 const CACHE=PREFIX+VERSION;
 const FILES=['index.html','app.js','vault.js','update.js','style.css','colors.css','sw.js','manifest.webmanifest','icon-192.png','icon-512.png'];
