@@ -258,3 +258,10 @@ html[data-theme=gray] .module-grid .tile .module-icon{color:color-mix(in srgb,va
 html[data-theme=light] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#000 24%)}
 @media(prefers-color-scheme:dark){html[data-theme=system] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#fff 23%)}}
 @media(prefers-color-scheme:light){html[data-theme=system] .module-grid .tile .module-icon{color:color-mix(in srgb,var(--module-ink),#000 24%)}}
+
+/* Standalone iPhone: keep the full device-height floor only when verified by the viewport guard. */
+html[data-standalone-edge=true],html[data-standalone-edge=true] body{min-height:var(--vault-screen-floor)}
+html[data-standalone-edge=true] #nav{position:absolute;top:auto;bottom:0}
+.media-loading{width:24px;height:24px;border:2px solid #ffffff30;border-top-color:#ffffffa0;border-radius:50%;animation:media-spin .8s linear infinite}
+@keyframes media-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.media-loading{animation:none}}

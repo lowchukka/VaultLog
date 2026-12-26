@@ -1,5 +1,5 @@
 /* Vault – all item payloads and metadata are authenticated ciphertext. */
-export const VERSION='0.1.0-alpha.5';
+export const VERSION='0.1.0-alpha.6';
 export const CHUNK=1024*1024*2;
 export const MAX_FILE=300*1024*1024;
 const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true});
@@ -55,6 +55,18 @@ export function newMeta(type,values={}){const now=Date.now();return {id:uuid(),t
 export async function importMedia(key,file,meta,thumb,guard=()=>{},progress=()=>{}){if(file.size>MAX_FILE||file.size<1)throw Error('Datei leer oder größer als 300 MiB.');meta.size=file.size;meta.chunks=Math.ceil(file.size/CHUNK);meta.thumb=!!thumb;const written=[];try{for(let i=0;i<meta.chunks;i++){guard();const label='d:'+meta.id+':'+i;const plain=new Uint8Array(await file.slice(i*CHUNK,(i+1)*CHUNK).arrayBuffer());const cipher=await seal(key,plain,label);plain.fill(0);guard();await cipherPut(label,cipher);written.push(label);progress((i+1)/meta.chunks)}if(thumb){const label='t:'+meta.id;const cipher=await seal(key,await thumb.arrayBuffer(),label);guard();await cipherPut(label,cipher);written.push(label)}guard();await metaPut(key,meta);return meta}catch(e){await deleteRows(written);throw e}}
 export async function mediaBlob(key,m,guard=()=>{}){const chunks=[];for(let i=0;i<m.chunks;i++){guard();const label='d:'+m.id+':'+i,c=await cipherGet(label);if(!c)throw Error('Mediendatei unvollständig.');const p=await open(key,c,label);if(p.length!==Math.min(CHUNK,m.size-i*CHUNK))throw Error('Mediendatei beschädigt.');chunks.push(p)}guard();return new Blob(chunks,{type:m.mime})}
 export async function thumbBlob(key,m){const k='t:'+m.id;return new Blob([await open(key,await cipherGet(k),k)],{type:'image/jpeg'})}
+// Replace only an existing derived thumbnail; never touch original chunks or metadata.
+export async function replaceThumb(key,m,blob,guard=()=>{}){
+  if(!m.thumb||!blob||blob.size<1||blob.size>CHUNK)throw Error('Ungültige Vorschau.');
+  const label='t:'+m.id,plain=new Uint8Array(await blob.arrayBuffer());let cipher;
+  try{guard();cipher=await seal(key,plain,label)}finally{plain.fill(0)}
+  guard();const d=await dbOpen();guard();
+  const t=d.transaction('rows','readwrite'),finished=done(t),store=t.objectStore('rows');
+  const r=store.getKey(label);
+  r.onsuccess=()=>{try{guard();if(r.result===undefined)throw Error('Vorschau fehlt.');store.put(cipher,label)}catch{t.abort()}};
+  await finished;
+}
+
 export async function removeItem(m){await deleteRows(itemKeys(m))}
 const MAGIC=bytes('VAULT1\n');
 function u32(n){const b=new Uint8Array(4);new DataView(b.buffer).setUint32(0,n);return b}
